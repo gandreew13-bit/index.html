@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Christmas Tree</title>
+<meta name="claude:search" content="Анимированная новогодняя ёлка из символов на чёрном фоне: ёлка вырастает, затем появляются красная гирлянда, шары, подарки и золотая звезда, идёт снег. Ёлка медленно вращается. Похожа на ASCII-арт ёлку на Python.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:#000}
+canvas{display:block;width:100%;height:100%}
+</style></head><body><canvas id="c"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,dpr;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const R=Math.random,TAU=Math.PI*2,CH='01#*+%@&';
+const P=[]; // {x,y,z,col,ch,s,t0,tw}
+const greens=['#0b5a1a','#117a25','#1c9a34','#2fb84a','#0e6b22'];
+function add(x,y,z,col,s,t0,tw){P.push({x,y,z,col,ch:CH[(R()*CH.length)|0],s,t0,tw:tw||0,ph:R()*TAU})}
+const TH=4.8,BR=1.4; // height, base radius
+// tree body
+for(let i=0;i<12000;i++){
+  const h=Math.pow(R(),0.85); // 0 bottom..1 top
+  const r=(1-h)*BR*Math.sqrt(R()*0.9+0.1)*(1+0.12*Math.sin(h*40));
+  const a=R()*TAU;
+  add(Math.cos(a)*r,0.35+h*TH,Math.sin(a)*r,greens[(R()*5)|0],1,h*0.55);
+}
+// trunk
+for(let i=0;i<150;i++){const a=R()*TAU,r=R()*0.12;add(Math.cos(a)*r,R()*0.4,Math.sin(a)*r,'#6b4423',1,0)}
+// plate
+for(let i=0;i<1400;i++){const a=R()*TAU,r=Math.sqrt(R())*1.9;add(Math.cos(a)*r,0.02,Math.sin(a)*r,R()<0.5?'#cfd8dc':'#8a959b',1,0.05)}
+// garland
+const LIT0=10,LITD=10;
+for(let i=0;i<1500;i++){
+  const u=i/1500,h=u*0.9,a=u*TAU*7,r=(1-h)*BR*1.04+0.03;
+  add(Math.cos(a)*r,0.35+h*TH,Math.sin(a)*r,R()<0.8?'#e02a2a':'#ff7a7a',1.25,h*0.55);
+  P[P.length-1].lu=u;
+}
+const bulbs=[],bc=['#ff3b3b','#ffd23b','#3b8bff','#ff7ad9','#4be3d0','#fff3b0'];
+for(let i=0;i<80;i++){const u=(i+0.5)/80,h=u*0.9,a=u*TAU*7,r=(1-h)*BR*1.04+0.06;bulbs.push({x:Math.cos(a)*r,y:0.35+h*TH,z:Math.sin(a)*r,u,c:bc[i%6],ph:R()*TAU})}
+// ornaments (small spheres of points)
+const oc=['#ff3b3b','#ffd23b','#3b8bff','#ff7ad9','#ff9a1f','#4be3d0'];
+for(let k=0;k<46;k++){
+  const h=0.08+R()*0.78,a=R()*TAU,r=(1-h)*BR*0.97,cx=Math.cos(a)*r,cy=0.35+h*TH,cz=Math.sin(a)*r,c=oc[(R()*oc.length)|0],rad=0.085;
+  for(let j=0;j<28;j++){const u=R()*2-1,b=R()*TAU,q=Math.sqrt(1-u*u);add(cx+q*Math.cos(b)*rad,cy+u*rad,cz+q*Math.sin(b)*rad,c,1.5,0.7+h*0.25,1)}
+}
+// gifts (boxes)
+const gc=[['#d62828','#ffd23b'],['#2a6ee0','#ffffff'],['#1fa04a','#ff4d4d'],['#8e3bd6','#ffd23b'],['#e8a020','#d62828'],['#e0488f','#ffffff'],['#18b5b5','#ffd23b']];
+const sh=(hex,f)=>{const n=parseInt(hex.slice(1),16);return 'rgb('+Math.min(255,((n>>16)&255)*f|0)+','+Math.min(255,((n>>8)&255)*f|0)+','+Math.min(255,(n&255)*f|0)+')'};
+[[-1.55,0.6,0.8,0.7],[-1.0,1.5,0.55,0.5],[-0.5,1.9,0.4,0.35],[1.6,0.3,0.85,0.75],[1.0,1.6,0.5,0.55],[1.15,-1.2,0.6,0.45],[-1.3,-1.1,0.65,0.55],[0.1,-1.8,0.45,0.4],[-1.75,-0.1,0.4,0.35]].forEach((g,i)=>{
+  const [bx,bz,w,h]=g,[c1,c2]=gc[i%gc.length],tt=0.8+i*0.018,dots=i%3==1;
+  for(let j=0;j<900;j++){
+    const f=(R()*6)|0;let x=R()*w-w/2,y=R()*h,z=R()*w-w/2,lit=0.75;
+    if(f==0){x=-w/2;lit=0.6}if(f==1){x=w/2;lit=0.85}if(f==2){z=-w/2;lit=0.65}if(f==3){z=w/2;lit=0.95}if(f==4){y=h;lit=1.15}
+    const rib=Math.abs(x)<w*0.1||Math.abs(z)<w*0.1,dot=dots&&Math.sin(x*38+z*38)*Math.sin(y*38+z*21)>0.55;
+    add(bx+x,0.04+y,bz+z,rib?sh(c2,lit+0.1):dot?sh(c2,lit):sh(c1,lit),1.4,tt,rib&&R()<0.12?1:0);
+  }
+  // bow: two loops, knot, tails
+  const by=0.04+h,lw=w*0.2,lh=w*0.15;
+  for(const sd of [-1,1])for(let j=0;j<70;j++){const a=R()*TAU;add(bx+sd*lw*1.05+Math.cos(a)*lw,by+lh+Math.sin(a)*lh,bz+(R()-0.5)*w*0.06,sh(c2,0.85+0.3*R()),1.5,tt+0.02,j%9==0?1:0)}
+  for(let j=0;j<50;j++){const u=R()*2-1,b=R()*TAU,q=Math.sqrt(1-u*u),r=w*0.09;add(bx+q*Math.cos(b)*r,by+lh+u*r,bz+q*Math.sin(b)*r,sh(c2,1.15),1.6,tt+0.02)}
+  for(const sd of [-1,1])for(let j=0;j<25;j++){const u=R();add(bx+sd*u*w*0.22,by+0.01-u*w*0.03,bz+(R()-0.5)*w*0.1,sh(c2,0.8),1.3,tt+0.02)}
+});
+// star
+const star=[];
+for(let i=0;i<340;i++){
+  const a=R()*TAU,k=((a/(TAU/5))%1),m=Math.abs(k-0.5)*2,rr=(0.14+0.2*(1-m))*Math.sqrt(R());
+  star.push({x:Math.cos(a)*rr,y:Math.sin(a)*rr,ph:R()*TAU});
+}
+// snow
+const snow=[];for(let i=0;i<1100;i++){const f=R()<0.25;snow.push({x:R()*2-1,y:R()*2-1,v:(f?0.35:0.15)+R()*0.3,r:f?1.8+R()*2.2:0.8+R()*1.4,f,ph:R()*TAU,sw:0.02+R()*0.05})}
+function drawSnow(front,t){
+  ctx.fillStyle='#e6f0ff';
+  for(const s of snow){
+    if(s.f!==front)continue;
+    const sx=W/2+(s.x+Math.sin(t*0.8+s.ph)*s.sw)*W*0.55,sy=H/2-s.y*H*0.55;
+    ctx.globalAlpha=s.f?0.9:0.55;
+    if(s.r>1.6){ctx.beginPath();ctx.arc(sx,sy,s.r,0,TAU);ctx.fill()}else ctx.fillRect(sx,sy,s.r*1.3,s.r*1.3);
+  }
+  ctx.globalAlpha=1;
+}
+let t0=performance.now(),ang=0;
+function frame(now){
+  const t=(now-t0)/1000,grow=Math.min(t/11,1.0);
+  ang+=0.004;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  const S=Math.min(W/4.6,H/7.0),cx=W/2,cy=H*0.88,tilt=0.28,ca=Math.cos(ang),sa=Math.sin(ang),ct=Math.cos(tilt),st=Math.sin(tilt);
+  function proj(x,y,z){
+    const rx=x*ca-z*sa,rz=x*sa+z*ca,ry=y-1.9;
+    const y2=ry*ct-rz*st,z2=ry*st+rz*ct,p=9/(9+z2);
+    return [cx+rx*p*S,cy-(y2+1.9*ct)*p*S+0*z2,p]
+  }
+  // snow
+  for(const s of snow){s.y-=s.v*0.016;if(s.y<-1.05){s.y=1.05;s.x=R()*2-1}}
+  drawSnow(false,t);
+  // sort by depth roughly (back first)
+  const vis=[];
+  for(const p of P){
+    const a=Math.min(1,Math.max(0,(grow*1.0-p.t0*0.8)/0.2+ (p.t0>=0.55?(t-3.5-p.t0*1.2)*2:0)));
+    const gate=p.t0<0.55?(grow*1.05>=p.t0*1.0?1:0):(t>6+p.t0*6?1:0);
+    if(!gate)continue;
+    const [sx,sy,sc]=proj(p.x,p.y,p.z);
+    vis.push([sx,sy,sc,p]);
+  }
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const fs=Math.max(6,S*0.032);
+  for(const v of vis){
+    const p=v[3];let col=p.col,al=0.55+0.45*(v[2]-0.8);
+    if(p.lu!==undefined){const L=Math.min(1,Math.max(0,(t-LIT0-p.lu*LITD)/0.8));if(L<=0){col='#3a0d0d';al*=0.6}else{al=0.6+0.4*L}}
+    if(p.tw){al=0.6+0.4*Math.sin(t*3+p.ph)}
+    ctx.globalAlpha=Math.max(0.15,Math.min(1,al));
+    ctx.fillStyle=col;
+    ctx.font=(fs*p.s)+'px monospace';
+    ctx.fillText(p.ch,v[0],v[1]);
+  }
+  ctx.globalAlpha=1;
+  // garland bulbs: light up one by one from the bottom
+  ctx.globalCompositeOperation='lighter';
+  for(const b of bulbs){
+    if(grow*1.05<b.u*0.9*0.55)continue;
+    const [sx,sy]=proj(b.x,b.y,b.z),L=Math.min(1,Math.max(0,(t-LIT0-b.u*LITD)/0.8)),r=S*0.022;
+    ctx.fillStyle=b.c;
+    if(L<=0){ctx.globalAlpha=0.25;ctx.beginPath();ctx.arc(sx,sy,r*0.5,0,TAU);ctx.fill();continue}
+    const fl=(0.8+0.2*Math.sin(t*4+b.ph))*L,pop=L<1?1+(1-L)*1.5:1;
+    ctx.globalAlpha=0.12*fl;ctx.beginPath();ctx.arc(sx,sy,r*4.5*pop,0,TAU);ctx.fill();
+    ctx.globalAlpha=0.3*fl;ctx.beginPath();ctx.arc(sx,sy,r*2.2*pop,0,TAU);ctx.fill();
+    ctx.globalAlpha=fl;ctx.beginPath();ctx.arc(sx,sy,r*0.8,0,TAU);ctx.fill();
+    ctx.fillStyle='#fff';ctx.globalAlpha=0.9*fl;ctx.beginPath();ctx.arc(sx,sy,r*0.35,0,TAU);ctx.fill();
+  }
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  // star (billboard) once top reached
+  if(grow>0.9){
+    const [sx,sy,sc]=proj(0,0.35+TH+0.12,0),k=Math.min(1,(grow-0.9)*10);
+    ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(sx,sy,0,sx,sy,S*0.9*sc);
+    g.addColorStop(0,'rgba(255,210,80,'+(0.35*k*(0.8+0.2*Math.sin(t*2)))+')');g.addColorStop(1,'rgba(255,210,80,0)');
+    ctx.fillStyle=g;ctx.fillRect(sx-S,sy-S,S*2,S*2);
+    ctx.globalCompositeOperation='source-over';
+    for(const q of star){
+      const f=0.7+0.3*Math.sin(t*4+q.ph);
+      ctx.globalAlpha=k*f;ctx.fillStyle=f>0.9?'#fff6b0':'#ffc928';
+      ctx.font=(fs*1.4)+'px monospace';
+      ctx.fillText(CH[(q.ph*3|0)%CH.length],sx+q.x*S*sc,sy-q.y*S*sc);
+    }
+    ctx.globalAlpha=1;
+  }
+  drawSnow(true,t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
